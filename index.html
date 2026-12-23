@@ -295,13 +295,16 @@ function renderPatients(){
     '<div><div class="pname">'+esc(r.name)+'</div><div class="pphone">'+esc(r.phone||'بدون رقم')+'</div></div>'+
     '<span class="hint">'+r.count+' زيارة · آخرها '+esc(r.last)+'</span><span class="btn ghost" style="padding:8px 12px;min-height:38px;font-size:14px">حجز تاني</span></div>').join('');
 }
+function renderSvcList(){
+  const list=svcDraft||db.settings.services||[];
+  document.getElementById('svcList').innerHTML=list.map((s,i)=>'<span class="tag">'+esc(s)+'<button data-i="'+i+'" aria-label="حذف">✕</button></span>').join('')||'<span class="hint">مفيش خدمات مضافة.</span>';
+}
 function renderSettings(){
   document.getElementById('sClinic').value=db.settings.clinic||'';
   document.getElementById('sDoctor').value=db.settings.doctor||'';
   document.getElementById('sFrom').value=db.settings.from||'09:00';
   document.getElementById('sTo').value=db.settings.to||'21:00';
-  const list=svcDraft||db.settings.services||[];
-  document.getElementById('svcList').innerHTML=list.map((s,i)=>'<span class="tag">'+esc(s)+'<button data-i="'+i+'" aria-label="حذف">✕</button></span>').join('')||'<span class="hint">مفيش خدمات مضافة.</span>';
+  renderSvcList();
   const le=db.lastExport;
   document.getElementById('lastExport').textContent=le?('آخر نسخة احتياطية: '+new Date(le).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' (من '+Math.floor((Date.now()-le)/86400000)+' يوم).'):'لسه مفيش نسخة احتياطية.';
 }
@@ -409,14 +412,14 @@ document.getElementById('addSvc').onclick=()=>{
   if(!v)return;
   const list=svcDraft||(db.settings.services||[]).slice();
   if(!list.includes(v))list.push(v);
-  svcDraft=list;inp.value='';renderSettings();
+  svcDraft=list;inp.value='';renderSvcList();
 };
 document.getElementById('svcList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-i]');
   if(!b)return;
   const list=svcDraft||(db.settings.services||[]).slice();
   list.splice(Number(b.dataset.i),1);
-  svcDraft=list;renderSettings();
+  svcDraft=list;renderSvcList();
 });
 document.getElementById('saveSettings').onclick=()=>{
   db.settings.clinic=document.getElementById('sClinic').value.trim()||'عيادتي';
