@@ -293,7 +293,7 @@ function renderPatients(){
   if(!rows.length){el.innerHTML='<div class="empty">'+(q?'مفيش نتائج للبحث.':'لسه مفيش مرضى مسجلين.')+'</div>';return;}
   el.innerHTML=rows.map(r=>'<div class="patient" data-name="'+esc(r.name)+'" data-phone="'+esc(r.phone||'')+'" data-svc="'+esc(r.service||'')+'">'+
     '<div><div class="pname">'+esc(r.name)+'</div><div class="pphone">'+esc(r.phone||'بدون رقم')+'</div></div>'+
-    '<span class="hint">'+r.count+' زيارة · آخرها '+esc(r.last)+'</span><span class="btn ghost" style="padding:8px 12px;min-height:38px;font-size:14px">حجز تاني</span></div>').join('');
+    '<span class="hint">'+r.count+' زيارة · آخرها '+esc(new Date(r.last+"T00:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"short"}))+'</span><span class="btn ghost" style="padding:8px 12px;min-height:38px;font-size:14px">حجز تاني</span></div>').join('');
 }
 function renderSvcList(){
   const list=svcDraft||db.settings.services||[];
