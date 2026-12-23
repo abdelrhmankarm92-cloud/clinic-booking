@@ -4,145 +4,235 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مواعيد العيادة</title>
-<meta name="theme-color" content="#0d7a6f">
+<meta name="theme-color" content="#10275E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{
-  --bg:#f4f7f8; --card:#ffffff; --ink:#132a2c; --muted:#5f7377;
-  --accent:#0d7a6f; --accent-soft:#e3f3f0; --line:#dbe5e6;
-  --wait:#b7791f; --wait-bg:#fdf3e0; --in:#1f6feb; --in-bg:#e8f0fe;
-  --done:#0d7a6f; --done-bg:#e3f3f0; --cancel:#b42318; --cancel-bg:#fdecea;
-  --r:14px;
+  color-scheme:light;
+  --bg:#F7F8FA; --card:#FFFFFF;
+  --ink:#101828; --ink2:#475467; --muted:#8A94A6;
+  --line:#E7EAF0; --line2:#D7DDE8;
+  --blue:#1D4ED8; --navy:#10275E; --blue-soft:#EEF3FF;
+  --wa:#127A3E; --wa-soft:#EAF8F0; --wa-line:#C7EBD6;
+  --danger:#B42318;
+  --r:16px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow:0 12px 28px -20px rgba(16,24,40,.30);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
-  font-family:"Segoe UI","Noto Kufi Arabic","Tahoma",system-ui,-apple-system,sans-serif;
-  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55;
-  padding-bottom:86px;
+  font-family:"IBM Plex Sans Arabic","Tajawal","Segoe UI",Tahoma,system-ui,sans-serif;
+  color:var(--ink); font-size:16px; line-height:1.55; background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+.shell{
+  position:relative; width:100%; max-width:440px; margin:0 auto; min-height:100vh;
+  background:var(--bg);
+}
+@media(min-width:700px){
+  body{background:#ECEEF3}
+  .shell{
+    border-inline:1px solid var(--line);
+    box-shadow:0 0 90px -30px rgba(16,24,40,.35), 0 0 0 1px rgba(16,24,40,.02);
+  }
 }
 header{
-  background:var(--card); border-bottom:1px solid var(--line);
-  padding:14px 16px 10px; position:sticky; top:0; z-index:20;
+  position:sticky; top:0; z-index:20;
+  padding:calc(16px + env(safe-area-inset-top)) 18px 14px;
+  background:var(--navy);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  box-shadow:0 6px 18px -14px rgba(16,39,94,.9);
 }
-.clinic{font-size:19px; font-weight:700; margin:0}
-.doctor{font-size:13px; color:var(--muted); margin:2px 0 0}
-.daybar{display:flex; align-items:center; gap:8px; margin-top:10px}
+.top{display:flex; align-items:center; gap:12px}
+.brand{flex:1; min-width:0}
+.clinic{font-size:20px; font-weight:700; margin:0; letter-spacing:-.2px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.doctor{font-size:12.5px; color:rgba(255,255,255,.68); margin:2px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mark{
+  width:42px; height:42px; border-radius:13px; display:grid; place-items:center; flex:0 0 auto;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.20); color:rgba(255,255,255,.92);
+}
+.mark svg{width:20px; height:20px}
+.daybar{display:flex; align-items:center; gap:8px; margin-top:14px}
 .daybar button{
-  border:1px solid var(--line); background:#fff; color:var(--ink);
-  width:42px; height:42px; border-radius:12px; font-size:18px; cursor:pointer;
+  border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.10); color:#fff;
+  width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+  cursor:pointer; padding:0; flex:0 0 auto; transition:background .15s;
 }
-.daybar .dlabel{flex:1; text-align:center; font-weight:600; font-size:15px}
-.daybar .dlabel small{display:block; font-weight:400; color:var(--muted); font-size:12px}
-main{padding:14px 14px 8px; max-width:640px; margin:0 auto}
-.counts{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px}
-.count{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:10px 6px; text-align:center}
-.count b{display:block; font-size:22px; line-height:1.2}
-.count span{font-size:12px; color:var(--muted)}
+.daybar button:active{background:rgba(255,255,255,.20)}
+.daybar button svg{width:18px; height:18px}
+.daybar .dlabel{flex:1; text-align:center; font-weight:600; font-size:15px; line-height:1.35; color:#fff}
+.daybar .dlabel small{display:block; font-weight:400; color:rgba(255,255,255,.62); font-size:11.5px; margin-top:3px; font-variant-numeric:tabular-nums}
+main{padding:16px 16px 128px}
+.stats{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px}
+.pill{
+  display:inline-flex; align-items:center; gap:7px; background:var(--card);
+  border:1px solid var(--line); border-radius:999px; padding:7px 13px;
+  font-size:12.5px; color:var(--muted); box-shadow:var(--shadow-sm);
+}
+.pill b{font-size:15px; color:var(--blue); font-variant-numeric:tabular-nums; line-height:1; font-weight:700}
+.pill.ok b{color:#0F7A46}
+.pill.left b{color:var(--navy)}
 .banner{
-  background:#fff8e6; border:1px solid #f0d9a8; color:#7a5300;
-  border-radius:var(--r); padding:12px 14px; margin-bottom:14px; font-size:14px;
-  display:flex; flex-direction:column; gap:8px;
+  background:#EEF3FF; border:1px solid #D8E2FB; color:#1B3A78;
+  border-radius:var(--r); padding:13px 14px; margin-bottom:14px; font-size:13.5px;
+  display:flex; flex-direction:column; gap:10px; line-height:1.5;
 }
-.banner button{align-self:flex-start}
+.banner .btn{align-self:flex-start; min-height:42px; padding:9px 14px; font-size:13.5px}
 .appt{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
-  padding:12px 14px; margin-bottom:10px;
+  position:relative; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r); padding:16px; margin-bottom:12px;
+  box-shadow:var(--shadow-sm), var(--shadow);
 }
 .appt.cancelled{opacity:.62}
-.arow{display:flex; align-items:baseline; gap:10px}
+.arow{display:flex; align-items:center; gap:12px}
 .time{
-  font-variant-numeric:tabular-nums; font-weight:700; font-size:17px;
-  background:var(--accent-soft); color:var(--accent); border-radius:10px; padding:2px 9px;
+  font-variant-numeric:tabular-nums; font-weight:700; font-size:14px; letter-spacing:.3px;
+  background:var(--blue); color:#fff; border-radius:999px; padding:5px 12px;
+  flex:0 0 auto; line-height:1.35; box-shadow:0 6px 14px -10px rgba(29,78,216,.9);
 }
-.name{font-weight:600; font-size:17px; flex:1}
-.svc{font-size:13px; color:var(--muted); margin-top:4px}
-.note{font-size:13px; color:var(--muted); margin-top:2px}
-.statusrow{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.name{font-weight:700; font-size:19px; flex:1; min-width:0; letter-spacing:-.2px; line-height:1.35; color:var(--ink)}
+.svc{font-size:13px; color:var(--muted); margin-top:9px}
+.note{font-size:13px; color:var(--ink2); margin-top:3px}
+.statusrow{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:14px}
 .statusrow button{
-  border:1px solid var(--line); background:#fff; color:var(--muted);
-  border-radius:999px; padding:8px 13px; font-size:13px; font-family:inherit; cursor:pointer;
-  min-height:38px;
+  border:1px solid var(--line2); background:var(--card); color:#667085;
+  border-radius:11px; padding:9px 3px; font-size:12.5px; font-family:inherit;
+  cursor:pointer; min-height:40px; transition:background .15s, color .15s, border-color .15s;
 }
-.statusrow button.on{font-weight:700}
-.statusrow button[data-s="منتظر"].on{background:var(--wait-bg); color:var(--wait); border-color:#efd9ac}
-.statusrow button[data-s="داخل"].on{background:var(--in-bg); color:var(--in); border-color:#bcd3fa}
-.statusrow button[data-s="خلص"].on{background:var(--done-bg); color:var(--done); border-color:#a8ded6}
-.statusrow button[data-s="ملغي"].on{background:var(--cancel-bg); color:var(--cancel); border-color:#f3c1bc}
+.statusrow button.on{font-weight:700; border-color:transparent; background:var(--blue); color:#fff}
+.statusrow button[data-s="ملغي"].on{background:#6B7280}
 .wa{
-  margin-top:10px; display:inline-flex; align-items:center; gap:6px;
-  background:#25d366; color:#05331b; border:0; border-radius:10px;
-  padding:9px 14px; font-size:14px; font-weight:600; font-family:inherit;
+  margin-top:12px; display:inline-flex; align-items:center; gap:7px;
+  background:var(--wa-soft); color:var(--wa); border:1px solid var(--wa-line);
+  border-radius:11px; padding:9px 13px; font-size:13.5px; font-weight:600; font-family:inherit;
   text-decoration:none; min-height:40px;
 }
-.empty{text-align:center; color:var(--muted); padding:38px 12px; font-size:15px}
-h2.sec{font-size:15px; margin:18px 0 8px; color:var(--muted); font-weight:600}
-.btn{
-  border:0; background:var(--accent); color:#fff; border-radius:12px;
-  padding:13px 18px; font-size:16px; font-weight:600; font-family:inherit; cursor:pointer;
-  min-height:48px;
+.wa svg{width:15px; height:15px; flex:0 0 auto}
+.empty{
+  text-align:center; color:var(--muted); padding:34px 22px 32px; font-size:13.5px;
+  border:1px dashed #DDE3EE; border-radius:var(--r); background:var(--card);
 }
-.btn.ghost{background:#fff; color:var(--accent); border:1px solid var(--accent)}
-.btn.danger{background:#fff; color:var(--cancel); border:1px solid #f3c1bc}
+.empty::before{
+  content:""; display:block; width:64px; height:64px; margin:0 auto 14px; border-radius:50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D4ED8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.2' y='4.6' width='17.6' height='16' rx='3.6'/%3E%3Cpath d='M3.2 9.6h17.6M8 2.8v3.6M16 2.8v3.6M12 13.6v3.8M10.1 15.5h3.8'/%3E%3C/svg%3E") center/30px 30px no-repeat,
+    var(--blue-soft);
+}
+.empty b{display:block; color:var(--ink); font-size:16px; font-weight:600; margin-bottom:5px}
+.empty span{display:block; font-size:13px}
+h2.sec{
+  display:flex; align-items:center; gap:10px; font-size:12.5px; margin:0 0 12px;
+  color:var(--muted); font-weight:600; letter-spacing:.2px;
+}
+h2.sec::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent)}
+.btn{
+  border:0; background:var(--blue); color:#fff; border-radius:14px;
+  padding:13px 18px; font-size:16px; font-weight:700; font-family:inherit; cursor:pointer;
+  min-height:50px;
+}
+.btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line2); font-weight:600}
+.btn.danger{background:#FEF3F2; color:var(--danger); border:1px solid #F2C8C4}
 .btn.block{display:block; width:100%}
+.btn.add{
+  display:flex; align-items:center; justify-content:center; gap:9px; margin-bottom:22px;
+  background:var(--blue); color:#fff;
+  box-shadow:0 12px 24px -14px rgba(29,78,216,.75);
+}
+.btn.add svg{width:18px; height:18px}
 input,select,textarea{
   width:100%; font-family:inherit; font-size:16px; color:var(--ink);
-  background:#fff; border:1px solid var(--line); border-radius:12px;
-  padding:12px 13px; min-height:48px;
+  background:var(--card); border:1px solid var(--line2); border-radius:13px;
+  padding:12px 13px; min-height:50px;
 }
-textarea{min-height:76px; resize:vertical}
-label{display:block; font-size:13px; color:var(--muted); margin:12px 0 5px; font-weight:600}
-.field-err{border-color:var(--cancel); background:#fffafa}
-.err{color:var(--cancel); font-size:13px; margin-top:6px; display:none}
+input:focus,select:focus,textarea:focus{
+  outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(29,78,216,.12);
+}
+::placeholder{color:#98A2B3}
+textarea{min-height:78px; resize:vertical}
+label{display:block; font-size:12.5px; color:var(--ink2); margin:14px 0 6px; font-weight:600}
+.field-err{border-color:#F2B8B5!important; background:#FFF5F5!important}
+.err{color:var(--danger); font-size:12.5px; margin-top:6px; display:none}
 .err.show{display:block}
 nav{
-  position:fixed; bottom:0; left:0; right:0; background:var(--card);
-  border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(3,1fr);
-  padding:6px 6px calc(6px + env(safe-area-inset-bottom)); z-index:30;
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:440px; z-index:30;
+  display:grid; grid-template-columns:repeat(3,1fr); gap:6px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
 }
 nav button{
-  border:0; background:transparent; font-family:inherit; font-size:12px; color:var(--muted);
-  padding:8px 2px; border-radius:12px; cursor:pointer; min-height:52px;
+  border:0; background:transparent; font-family:inherit; font-size:11.5px; color:var(--muted);
+  padding:7px 4px 6px; border-radius:14px; cursor:pointer; min-height:54px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  transition:color .15s, background .15s;
 }
-nav button .ico{display:block; font-size:20px; line-height:1.3}
-nav button.on{color:var(--accent); background:var(--accent-soft); font-weight:700}
+nav button .ico{display:grid; place-items:center; width:24px; height:24px}
+nav button .ico svg{width:21px; height:21px}
+nav button.on{color:var(--blue); background:var(--blue-soft); font-weight:700}
 .sheet{
-  position:fixed; inset:0; background:rgba(10,30,30,.42); z-index:40;
+  position:fixed; inset:0; background:rgba(16,24,40,.42); z-index:40;
   display:none; align-items:flex-end; justify-content:center;
 }
 .sheet.open{display:flex}
 .sheet .panel{
-  background:#fff; width:100%; max-width:640px; border-radius:20px 20px 0 0;
-  padding:18px 16px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto;
+  background:var(--card);
+  border-radius:24px 24px 0 0;
+  width:100%; max-width:440px;
+  padding:8px 18px calc(20px + env(safe-area-inset-bottom));
+  max-height:92vh; overflow:auto; box-shadow:0 -24px 60px rgba(16,24,40,.28);
 }
-.sheet h3{margin:0 0 4px; font-size:18px}
-.sheet .sub{color:var(--muted); font-size:13px; margin:0 0 8px}
+.sheet .panel::before{
+  content:""; display:block; width:44px; height:4px; border-radius:4px;
+  background:#E0E4EC; margin:6px auto 14px;
+}
+.sheet h3{margin:0 0 4px; font-size:18px; font-weight:700}
+.sheet .sub{color:var(--muted); font-size:12.5px; margin:0 0 6px}
 .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
 .patient{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
-  padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:10px; cursor:pointer;
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:13px 14px; margin-bottom:9px; display:flex; align-items:center; gap:10px; cursor:pointer;
+  box-shadow:var(--shadow-sm);
 }
-.patient .pname{font-weight:600; flex:1}
-.patient .pphone{font-size:13px; color:var(--muted); direction:ltr}
-.hint{font-size:12px; color:var(--muted); margin-top:6px}
-.svc-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
-.svc-list .tag{background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:6px 10px; font-size:13px; display:inline-flex; gap:6px; align-items:center}
-.svc-list .tag button{border:0;background:transparent;color:inherit;font-size:15px;cursor:pointer;padding:0 2px}
+.patient > div:first-child{flex:1; min-width:0}
+.patient .pname{font-weight:600; font-size:16px}
+.patient .pphone{font-size:12.5px; color:var(--muted); direction:ltr}
+.patient .hint{white-space:nowrap; font-size:11.5px}
+.hint{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5}
+.svc-list{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px}
+.svc-list .tag{
+  background:#F2F4F8; color:var(--ink); border:1px solid var(--line);
+  border-radius:999px; padding:7px 12px; font-size:13px; display:inline-flex; gap:7px; align-items:center;
+}
+.svc-list .tag button{border:0; background:transparent; color:var(--muted); font-size:14px; cursor:pointer; padding:0 2px}
 @media (prefers-reduced-motion:no-preference){
-  .sheet.open .panel{animation:up .18s ease-out}
-  @keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet.open .panel{animation:up .2s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(18px); opacity:.5} to{transform:none; opacity:1}}
 }
 </style>
 </head>
 <body>
+<div class="shell">
 <header>
-  <p class="clinic" id="hClinic">عيادتي</p>
-  <p class="doctor" id="hDoctor">مواعيد اليوم</p>
+  <div class="top">
+    <div class="brand">
+      <p class="clinic" id="hClinic">عيادتي</p>
+      <p class="doctor" id="hDoctor">مواعيد العيادة</p>
+    </div>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.4v7.2M8.4 12h7.2"/></svg>
+    </div>
+  </div>
   <div class="daybar">
-    <button id="prevDay" aria-label="اليوم السابق">‹</button>
+    <button id="prevDay" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
     <div class="dlabel" id="dLabel">—<small>—</small></div>
-    <button id="nextDay" aria-label="اليوم التالي">›</button>
+    <button id="nextDay" aria-label="اليوم التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
   </div>
 </header>
 
@@ -152,12 +242,15 @@ nav button.on{color:var(--accent); background:var(--accent-soft); font-weight:70
       <span id="backupText"></span>
       <button class="btn ghost" id="backupNow">تصدير نسخة دلوقتي</button>
     </div>
-    <div class="counts">
-      <div class="count"><b id="cTotal">0</b><span>عدد المواعيد</span></div>
-      <div class="count"><b id="cDone">0</b><span>خلص</span></div>
-      <div class="count"><b id="cLeft">0</b><span>باقي</span></div>
+    <div class="stats">
+      <span class="pill"><b id="cTotal">0</b>عدد المواعيد</span>
+      <span class="pill ok"><b id="cDone">0</b>خلص</span>
+      <span class="pill left"><b id="cLeft">0</b>باقي</span>
     </div>
-    <button class="btn block" id="addBtn">+ إضافة موعد</button>
+    <button class="btn add block" id="addBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>
+      إضافة موعد
+    </button>
     <h2 class="sec">مواعيد اليوم بالترتيب</h2>
     <div id="apptList"></div>
   </section>
@@ -165,7 +258,7 @@ nav button.on{color:var(--accent); background:var(--accent-soft); font-weight:70
   <section id="view-patients" style="display:none">
     <label for="pSearch">ابحث بالاسم أو التليفون</label>
     <input id="pSearch" type="search" placeholder="مثال: محمد أو 0100" autocomplete="off">
-    <h2 class="sec">المرضى السابقين</h2>
+    <h2 class="sec" style="margin-top:20px">المرضى السابقين</h2>
     <div id="patientList"></div>
   </section>
 
@@ -184,22 +277,32 @@ nav button.on{color:var(--accent); background:var(--accent-soft); font-weight:70
       <button class="btn ghost" id="addSvc">إضافة</button>
     </div>
     <div class="svc-list" id="svcList"></div>
-    <button class="btn block" id="saveSettings" style="margin-top:18px">حفظ الإعدادات</button>
+    <button class="btn block" id="saveSettings" style="margin-top:20px">حفظ الإعدادات</button>
 
-    <h2 class="sec">النسخ الاحتياطي</h2>
+    <h2 class="sec" style="margin-top:26px">النسخ الاحتياطي</h2>
     <p class="hint" id="lastExport">لسه مفيش نسخة احتياطية.</p>
-    <button class="btn ghost block" id="exportBtn" style="margin-top:8px">تصدير البيانات (ملف JSON)</button>
-    <button class="btn ghost block" id="importBtn" style="margin-top:8px">استيراد من ملف</button>
+    <button class="btn ghost block" id="exportBtn" style="margin-top:10px">تصدير البيانات (ملف JSON)</button>
+    <button class="btn ghost block" id="importBtn" style="margin-top:9px">استيراد من ملف</button>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none">
     <p class="hint">البيانات محفوظة على الموبايل نفسه. النسخة الاحتياطية بتحميها لو الموبايل اتغيّر أو الكاش اتمسح.</p>
   </section>
 </main>
 
 <nav>
-  <button data-view="today" class="on"><span class="ico">📋</span>اليوم</button>
-  <button data-view="patients"><span class="ico">👥</span>المرضى</button>
-  <button data-view="settings"><span class="ico">⚙️</span>الإعدادات</button>
+  <button data-view="today" class="on">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="16" rx="3.6"/><path d="M3.4 9.6h17.2M8 2.8v3.6M16 2.8v3.6"/><path d="m9.2 14.6 2 2 3.6-3.6"/></svg></span>
+    اليوم
+  </button>
+  <button data-view="patients">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.4" r="3.3"/><path d="M3.3 19.6c0-3.1 2.6-5.2 5.7-5.2s5.7 2.1 5.7 5.2"/><path d="M16.2 5.5a3.1 3.1 0 0 1 0 5.9M17.7 14.7c2 .7 3.2 2.4 3.2 4.9"/></svg></span>
+    المرضى
+  </button>
+  <button data-view="settings">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2h9.4M18.6 7.2H20M4 16.8h4.4M13.6 16.8H20"/><circle cx="16" cy="7.2" r="2.4"/><circle cx="11" cy="16.8" r="2.4"/></svg></span>
+    الإعدادات
+  </button>
 </nav>
+</div>
 
 <div class="sheet" id="sheet">
   <div class="panel">
@@ -217,7 +320,7 @@ nav button.on{color:var(--accent); background:var(--accent-soft); font-weight:70
     <p class="err" id="eTime">الميعاد ده محجوز لمريض تاني في نفس اليوم.</p>
     <label for="fNote">ملاحظة (اختياري)</label>
     <textarea id="fNote" placeholder="مثال: متابعة ضغط"></textarea>
-    <div class="row2" style="margin-top:16px">
+    <div class="row2" style="margin-top:18px">
       <button class="btn ghost" id="cancelSheet">إلغاء</button>
       <button class="btn" id="saveAppt">حفظ الموعد</button>
     </div>
@@ -264,13 +367,13 @@ function renderToday(){
   document.getElementById('cLeft').textContent=left;
   const el=document.getElementById('apptList');
   if(!list.length){
-    el.innerHTML='<div class="empty">مفيش مواعيد في اليوم ده.<br>اضغط «إضافة موعد» لتبدأ.</div>';
+    el.innerHTML='<div class="empty"><b>مفيش مواعيد في اليوم ده</b><span>اضغط «إضافة موعد» لتبدأ</span></div>';
     return;
   }
   el.innerHTML=list.map(a=>{
     const st=ST.includes(a.status)?a.status:'منتظر';
     const cls=st==='ملغي'?'appt cancelled':'appt';
-    const wa=a.phone?'<a class="wa" href="'+esc(waLink(a))+'" target="_blank" rel="noopener">💬 تذكير واتساب</a>':'<span class="hint">مفيش رقم تليفون للتذكير</span>';
+    const wa=a.phone?'<a class="wa" href="'+esc(waLink(a))+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.3 5.2 4.5 3.1 1.2 3.1.8 3.6.8.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4z"/><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.6c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A7.9 7.9 0 1 1 12 19.8z"/></svg>تذكير واتساب</a>':'<span class="hint">مفيش رقم تليفون للتذكير</span>';
     return '<div class="'+cls+'" data-id="'+esc(a.id)+'">'+
       '<div class="arow"><span class="time">'+esc(a.time)+'</span><span class="name">'+esc(a.name)+'</span></div>'+
       (a.service?'<div class="svc">'+esc(a.service)+(a.phone?' · <span dir="ltr">'+esc(a.phone)+'</span>':'')+'</div>':'')+
