@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مواعيد العيادة</title>
+<meta name="theme-color" content="#0d7a6f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f4f7f8; --card:#ffffff; --ink:#132a2c; --muted:#5f7377;
+  --accent:#0d7a6f; --accent-soft:#e3f3f0; --line:#dbe5e6;
+  --wait:#b7791f; --wait-bg:#fdf3e0; --in:#1f6feb; --in-bg:#e8f0fe;
+  --done:#0d7a6f; --done-bg:#e3f3f0; --cancel:#b42318; --cancel-bg:#fdecea;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Noto Kufi Arabic","Tahoma",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55;
+  padding-bottom:86px;
+}
+header{
+  background:var(--card); border-bottom:1px solid var(--line);
+  padding:14px 16px 10px; position:sticky; top:0; z-index:20;
+}
+.clinic{font-size:19px; font-weight:700; margin:0}
+.doctor{font-size:13px; color:var(--muted); margin:2px 0 0}
+.daybar{display:flex; align-items:center; gap:8px; margin-top:10px}
+.daybar button{
+  border:1px solid var(--line); background:#fff; color:var(--ink);
+  width:42px; height:42px; border-radius:12px; font-size:18px; cursor:pointer;
+}
+.daybar .dlabel{flex:1; text-align:center; font-weight:600; font-size:15px}
+.daybar .dlabel small{display:block; font-weight:400; color:var(--muted); font-size:12px}
+main{padding:14px 14px 8px; max-width:640px; margin:0 auto}
+.counts{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px}
+.count{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:10px 6px; text-align:center}
+.count b{display:block; font-size:22px; line-height:1.2}
+.count span{font-size:12px; color:var(--muted)}
+.banner{
+  background:#fff8e6; border:1px solid #f0d9a8; color:#7a5300;
+  border-radius:var(--r); padding:12px 14px; margin-bottom:14px; font-size:14px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.banner button{align-self:flex-start}
+.appt{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:12px 14px; margin-bottom:10px;
+}
+.appt.cancelled{opacity:.62}
+.arow{display:flex; align-items:baseline; gap:10px}
+.time{
+  font-variant-numeric:tabular-nums; font-weight:700; font-size:17px;
+  background:var(--accent-soft); color:var(--accent); border-radius:10px; padding:2px 9px;
+}
+.name{font-weight:600; font-size:17px; flex:1}
+.svc{font-size:13px; color:var(--muted); margin-top:4px}
+.note{font-size:13px; color:var(--muted); margin-top:2px}
+.statusrow{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.statusrow button{
+  border:1px solid var(--line); background:#fff; color:var(--muted);
+  border-radius:999px; padding:8px 13px; font-size:13px; font-family:inherit; cursor:pointer;
+  min-height:38px;
+}
+.statusrow button.on{font-weight:700}
+.statusrow button[data-s="منتظر"].on{background:var(--wait-bg); color:var(--wait); border-color:#efd9ac}
+.statusrow button[data-s="داخل"].on{background:var(--in-bg); color:var(--in); border-color:#bcd3fa}
+.statusrow button[data-s="خلص"].on{background:var(--done-bg); color:var(--done); border-color:#a8ded6}
+.statusrow button[data-s="ملغي"].on{background:var(--cancel-bg); color:var(--cancel); border-color:#f3c1bc}
+.wa{
+  margin-top:10px; display:inline-flex; align-items:center; gap:6px;
+  background:#25d366; color:#05331b; border:0; border-radius:10px;
+  padding:9px 14px; font-size:14px; font-weight:600; font-family:inherit;
+  text-decoration:none; min-height:40px;
+}
+.empty{text-align:center; color:var(--muted); padding:38px 12px; font-size:15px}
+h2.sec{font-size:15px; margin:18px 0 8px; color:var(--muted); font-weight:600}
+.btn{
+  border:0; background:var(--accent); color:#fff; border-radius:12px;
+  padding:13px 18px; font-size:16px; font-weight:600; font-family:inherit; cursor:pointer;
+  min-height:48px;
+}
+.btn.ghost{background:#fff; color:var(--accent); border:1px solid var(--accent)}
+.btn.danger{background:#fff; color:var(--cancel); border:1px solid #f3c1bc}
+.btn.block{display:block; width:100%}
+input,select,textarea{
+  width:100%; font-family:inherit; font-size:16px; color:var(--ink);
+  background:#fff; border:1px solid var(--line); border-radius:12px;
+  padding:12px 13px; min-height:48px;
+}
+textarea{min-height:76px; resize:vertical}
+label{display:block; font-size:13px; color:var(--muted); margin:12px 0 5px; font-weight:600}
+.field-err{border-color:var(--cancel); background:#fffafa}
+.err{color:var(--cancel); font-size:13px; margin-top:6px; display:none}
+.err.show{display:block}
+nav{
+  position:fixed; bottom:0; left:0; right:0; background:var(--card);
+  border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(3,1fr);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom)); z-index:30;
+}
+nav button{
+  border:0; background:transparent; font-family:inherit; font-size:12px; color:var(--muted);
+  padding:8px 2px; border-radius:12px; cursor:pointer; min-height:52px;
+}
+nav button .ico{display:block; font-size:20px; line-height:1.3}
+nav button.on{color:var(--accent); background:var(--accent-soft); font-weight:700}
+.sheet{
+  position:fixed; inset:0; background:rgba(10,30,30,.42); z-index:40;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet.open{display:flex}
+.sheet .panel{
+  background:#fff; width:100%; max-width:640px; border-radius:20px 20px 0 0;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto;
+}
+.sheet h3{margin:0 0 4px; font-size:18px}
+.sheet .sub{color:var(--muted); font-size:13px; margin:0 0 8px}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.patient{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:10px; cursor:pointer;
+}
+.patient .pname{font-weight:600; flex:1}
+.patient .pphone{font-size:13px; color:var(--muted); direction:ltr}
+.hint{font-size:12px; color:var(--muted); margin-top:6px}
+.svc-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.svc-list .tag{background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:6px 10px; font-size:13px; display:inline-flex; gap:6px; align-items:center}
+.svc-list .tag button{border:0;background:transparent;color:inherit;font-size:15px;cursor:pointer;padding:0 2px}
+@media (prefers-reduced-motion:no-preference){
+  .sheet.open .panel{animation:up .18s ease-out}
+  @keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+<header>
+  <p class="clinic" id="hClinic">عيادتي</p>
+  <p class="doctor" id="hDoctor">مواعيد اليوم</p>
+  <div class="daybar">
+    <button id="prevDay" aria-label="اليوم السابق">‹</button>
+    <div class="dlabel" id="dLabel">—<small>—</small></div>
+    <button id="nextDay" aria-label="اليوم التالي">›</button>
+  </div>
+</header>
+
+<main>
+  <section id="view-today">
+    <div class="banner" id="backupBanner" style="display:none">
+      <span id="backupText"></span>
+      <button class="btn ghost" id="backupNow">تصدير نسخة دلوقتي</button>
+    </div>
+    <div class="counts">
+      <div class="count"><b id="cTotal">0</b><span>عدد المواعيد</span></div>
+      <div class="count"><b id="cDone">0</b><span>خلص</span></div>
+      <div class="count"><b id="cLeft">0</b><span>باقي</span></div>
+    </div>
+    <button class="btn block" id="addBtn">+ إضافة موعد</button>
+    <h2 class="sec">مواعيد اليوم بالترتيب</h2>
+    <div id="apptList"></div>
+  </section>
+
+  <section id="view-patients" style="display:none">
+    <label for="pSearch">ابحث بالاسم أو التليفون</label>
+    <input id="pSearch" type="search" placeholder="مثال: محمد أو 0100" autocomplete="off">
+    <h2 class="sec">المرضى السابقين</h2>
+    <div id="patientList"></div>
+  </section>
+
+  <section id="view-settings" style="display:none">
+    <label for="sClinic">اسم العيادة</label>
+    <input id="sClinic" autocomplete="off">
+    <label for="sDoctor">اسم الدكتور</label>
+    <input id="sDoctor" autocomplete="off">
+    <div class="row2">
+      <div><label for="sFrom">من الساعة</label><input id="sFrom" type="time"></div>
+      <div><label for="sTo">إلى الساعة</label><input id="sTo" type="time"></div>
+    </div>
+    <label for="sNewSvc">الخدمات (اكتب الخدمة واضغط إضافة)</label>
+    <div class="row2">
+      <input id="sNewSvc" placeholder="مثال: كشف" autocomplete="off">
+      <button class="btn ghost" id="addSvc">إضافة</button>
+    </div>
+    <div class="svc-list" id="svcList"></div>
+    <button class="btn block" id="saveSettings" style="margin-top:18px">حفظ الإعدادات</button>
+
+    <h2 class="sec">النسخ الاحتياطي</h2>
+    <p class="hint" id="lastExport">لسه مفيش نسخة احتياطية.</p>
+    <button class="btn ghost block" id="exportBtn" style="margin-top:8px">تصدير البيانات (ملف JSON)</button>
+    <button class="btn ghost block" id="importBtn" style="margin-top:8px">استيراد من ملف</button>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    <p class="hint">البيانات محفوظة على الموبايل نفسه. النسخة الاحتياطية بتحميها لو الموبايل اتغيّر أو الكاش اتمسح.</p>
+  </section>
+</main>
+
+<nav>
+  <button data-view="today" class="on"><span class="ico">📋</span>اليوم</button>
+  <button data-view="patients"><span class="ico">👥</span>المرضى</button>
+  <button data-view="settings"><span class="ico">⚙️</span>الإعدادات</button>
+</nav>
+
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <h3 id="sheetTitle">إضافة موعد</h3>
+    <p class="sub" id="sheetSub"></p>
+    <label for="fName">اسم المريض *</label>
+    <input id="fName" autocomplete="off" placeholder="الاسم">
+    <p class="err" id="eName">لازم تكتب اسم المريض.</p>
+    <label for="fPhone">التليفون</label>
+    <input id="fPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx" dir="ltr">
+    <div class="row2">
+      <div><label for="fTime">الميعاد *</label><input id="fTime" type="time"></div>
+      <div><label for="fSvc">الخدمة</label><select id="fSvc"></select></div>
+    </div>
+    <p class="err" id="eTime">الميعاد ده محجوز لمريض تاني في نفس اليوم.</p>
+    <label for="fNote">ملاحظة (اختياري)</label>
+    <textarea id="fNote" placeholder="مثال: متابعة ضغط"></textarea>
+    <div class="row2" style="margin-top:16px">
+      <button class="btn ghost" id="cancelSheet">إلغاء</button>
+      <button class="btn" id="saveAppt">حفظ الموعد</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='clinic-v1-data';
+const ST=['منتظر','داخل','خلص','ملغي'];
+const DEFAULTS={settings:{clinic:'عيادتي',doctor:'',from:'09:00',to:'21:00',services:['كشف','استشارة','متابعة']},appointments:[],lastExport:null};
+let db=load(), selDate=iso(new Date()), editId=null, svcDraft=null;
+
+function load(){
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.settings)return{settings:Object.assign({},DEFAULTS.settings,r.settings),appointments:Array.isArray(r.appointments)?r.appointments:[],lastExport:r.lastExport||null};}catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function iso(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dayLabel(d){
+  return d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+}
+function byTime(a,b){return a.time.localeCompare(b.time);}
+function dayAppts(){return db.appointments.filter(a=>a.date===selDate).sort(byTime);}
+
+/* ---------- rendering ---------- */
+function renderHeader(){
+  document.getElementById('hClinic').textContent=db.settings.clinic||'عيادتي';
+  document.getElementById('hDoctor').textContent=db.settings.doctor||'مواعيد العيادة';
+  const d=new Date(selDate+'T00:00:00');
+  const t=new Date(iso(new Date())+'T00:00:00');
+  const rel=selDate===iso(t)?'النهاردة':(d<t?'يوم سابق':'يوم قادم');
+  document.getElementById('dLabel').innerHTML=esc(dayLabel(d))+'<small>'+esc(rel)+' · '+esc(db.settings.from+' – '+db.settings.to)+'</small>';
+  document.title=(db.settings.clinic||'العيادة')+' — '+dayLabel(d);
+}
+function renderToday(){
+  const list=dayAppts();
+  const total=list.length;
+  const done=list.filter(a=>a.status==='خلص').length;
+  const cancelled=list.filter(a=>a.status==='ملغي').length;
+  const left=list.filter(a=>a.status==='منتظر'||a.status==='داخل').length;
+  document.getElementById('cTotal').textContent=total;
+  document.getElementById('cDone').textContent=done;
+  document.getElementById('cLeft').textContent=left;
+  const el=document.getElementById('apptList');
+  if(!list.length){
+    el.innerHTML='<div class="empty">مفيش مواعيد في اليوم ده.<br>اضغط «إضافة موعد» لتبدأ.</div>';
+    return;
+  }
+  el.innerHTML=list.map(a=>{
+    const st=ST.includes(a.status)?a.status:'منتظر';
+    const cls=st==='ملغي'?'appt cancelled':'appt';
+    const wa=a.phone?'<a class="wa" href="'+esc(waLink(a))+'" target="_blank" rel="noopener">💬 تذكير واتساب</a>':'<span class="hint">مفيش رقم تليفون للتذكير</span>';
+    return '<div class="'+cls+'" data-id="'+esc(a.id)+'">'+
+      '<div class="arow"><span class="time">'+esc(a.time)+'</span><span class="name">'+esc(a.name)+'</span></div>'+
+      (a.service?'<div class="svc">'+esc(a.service)+(a.phone?' · <span dir="ltr">'+esc(a.phone)+'</span>':'')+'</div>':'')+
+      (a.note?'<div class="note">'+esc(a.note)+'</div>':'')+
+      '<div class="statusrow">'+ST.map(s=>'<button data-s="'+s+'" class="'+(s===st?'on':'')+'">'+s+'</button>').join('')+'</div>'+
+      wa+'</div>';
+  }).join('');
+}
+function renderPatients(){
+  const q=document.getElementById('pSearch').value.trim();
+  const map=new Map();
+  db.appointments.slice().sort((a,b)=>b.createdAt-a.createdAt).forEach(a=>{
+    const k=(a.name||'').trim()+'|'+(a.phone||'').trim();
+    if(!map.has(k))map.set(k,{name:a.name,phone:a.phone,service:a.service,count:0,last:a.date});
+    map.get(k).count++;
+  });
+  let rows=[...map.values()];
+  if(q)rows=rows.filter(r=>(r.name||'').includes(q)||(r.phone||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')));
+  const el=document.getElementById('patientList');
+  if(!rows.length){el.innerHTML='<div class="empty">'+(q?'مفيش نتائج للبحث.':'لسه مفيش مرضى مسجلين.')+'</div>';return;}
+  el.innerHTML=rows.map(r=>'<div class="patient" data-name="'+esc(r.name)+'" data-phone="'+esc(r.phone||'')+'" data-svc="'+esc(r.service||'')+'">'+
+    '<div><div class="pname">'+esc(r.name)+'</div><div class="pphone">'+esc(r.phone||'بدون رقم')+'</div></div>'+
+    '<span class="hint">'+r.count+' زيارة · آخرها '+esc(r.last)+'</span><span class="btn ghost" style="padding:8px 12px;min-height:38px;font-size:14px">حجز تاني</span></div>').join('');
+}
+function renderSettings(){
+  document.getElementById('sClinic').value=db.settings.clinic||'';
+  document.getElementById('sDoctor').value=db.settings.doctor||'';
+  document.getElementById('sFrom').value=db.settings.from||'09:00';
+  document.getElementById('sTo').value=db.settings.to||'21:00';
+  const list=svcDraft||db.settings.services||[];
+  document.getElementById('svcList').innerHTML=list.map((s,i)=>'<span class="tag">'+esc(s)+'<button data-i="'+i+'" aria-label="حذف">✕</button></span>').join('')||'<span class="hint">مفيش خدمات مضافة.</span>';
+  const le=db.lastExport;
+  document.getElementById('lastExport').textContent=le?('آخر نسخة احتياطية: '+new Date(le).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' (من '+Math.floor((Date.now()-le)/86400000)+' يوم).'):'لسه مفيش نسخة احتياطية.';
+}
+function renderBackup(){
+  const b=document.getElementById('backupBanner'), t=document.getElementById('backupText');
+  const le=db.lastExport;
+  const days=le?Math.floor((Date.now()-le)/86400000):null;
+  if(!db.appointments.length||days===0){b.style.display='none';return;}
+  if(days===null){t.textContent='لسه مفيش نسخة احتياطية من بيانات العيادة. اعمل تصدير عشان متضيعش لو الموبايل اتغيّر.';b.style.display='flex';return;}
+  if(days>=7){t.textContent='آخر نسخة احتياطية من '+days+' يوم. الأحسن تعمل تصدير دلوقتي.';b.style.display='flex';return;}
+  b.style.display='none';
+}
+function renderAll(){renderHeader();renderToday();renderPatients();renderSettings();renderBackup();}
+
+/* ---------- whatsapp ---------- */
+function waLink(a){
+  let n=(a.phone||'').replace(/\D/g,'');
+  if(n.startsWith('00'))n=n.slice(2);
+  if(n.startsWith('0'))n='20'+n.slice(1);
+  const d=new Date(a.date+'T00:00:00');
+  const msg='مرحبًا '+a.name+'، موعدك في '+(db.settings.clinic||'العيادة')+' يوم '+dayLabel(d)+' الساعة '+a.time+(a.service?' ('+a.service+')':'')+'. لو محتاج تغيّر الميعاد كلمنا.';
+  return 'https://wa.me/'+n+'?text='+encodeURIComponent(msg);
+}
+
+/* ---------- appointment sheet ---------- */
+function openSheet(pre){
+  editId=null;
+  document.getElementById('sheetTitle').textContent='إضافة موعد';
+  document.getElementById('sheetSub').textContent=dayLabel(new Date(selDate+'T00:00:00'))+' · '+db.settings.from+' – '+db.settings.to;
+  document.getElementById('fName').value=(pre&&pre.name)||'';
+  document.getElementById('fPhone').value=(pre&&pre.phone)||'';
+  document.getElementById('fTime').value='';
+  document.getElementById('fNote').value='';
+  const svcs=db.settings.services||[];
+  const sel=document.getElementById('fSvc');
+  sel.innerHTML=svcs.map(s=>'<option>'+esc(s)+'</option>').join('');
+  if(pre&&pre.service&&svcs.includes(pre.service))sel.value=pre.service;
+  document.getElementById('eName').classList.remove('show');
+  document.getElementById('eTime').classList.remove('show');
+  document.getElementById('fName').classList.remove('field-err');
+  document.getElementById('fTime').classList.remove('field-err');
+  document.getElementById('sheet').classList.add('open');
+  setTimeout(()=>document.getElementById('fName').focus(),80);
+}
+function closeSheet(){document.getElementById('sheet').classList.remove('open');}
+function saveAppt(){
+  const name=document.getElementById('fName').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const time=document.getElementById('fTime').value;
+  const service=document.getElementById('fSvc').value;
+  const note=document.getElementById('fNote').value.trim();
+  const eN=document.getElementById('eName'), eT=document.getElementById('eTime');
+  eN.classList.remove('show');eT.classList.remove('show');
+  document.getElementById('fName').classList.remove('field-err');
+  document.getElementById('fTime').classList.remove('field-err');
+  let bad=false;
+  if(!name){eN.classList.add('show');document.getElementById('fName').classList.add('field-err');bad=true;}
+  if(!time){eT.textContent='لازم تحدد الميعاد.';eT.classList.add('show');document.getElementById('fTime').classList.add('field-err');bad=true;}
+  const clash=db.appointments.find(a=>a.date===selDate&&a.time===time&&a.status!=='ملغي');
+  if(time&&clash){eT.textContent='الميعاد ده محجوز لـ '+clash.name+' الساعة '+clash.time+'.';eT.classList.add('show');document.getElementById('fTime').classList.add('field-err');bad=true;}
+  if(bad)return;
+  db.appointments.push({id:'a'+Date.now()+Math.floor(Math.random()*1000),date:selDate,time,name,phone,service,note,status:'منتظر',createdAt:Date.now()});
+  save();closeSheet();renderAll();
+}
+/* ---------- events ---------- */
+document.getElementById('addBtn').onclick=()=>openSheet(null);
+document.getElementById('cancelSheet').onclick=closeSheet;
+document.getElementById('saveAppt').onclick=saveAppt;
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
+
+document.getElementById('prevDay').onclick=()=>{const d=new Date(selDate+'T00:00:00');d.setDate(d.getDate()-1);selDate=iso(d);renderAll();};
+document.getElementById('nextDay').onclick=()=>{const d=new Date(selDate+'T00:00:00');d.setDate(d.getDate()+1);selDate=iso(d);renderAll();};
+
+document.getElementById('apptList').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-s]');
+  if(!btn)return;
+  const card=e.target.closest('.appt');
+  const a=db.appointments.find(x=>x.id===card.dataset.id);
+  if(!a)return;
+  a.status=btn.dataset.s;
+  save();renderToday();renderBackup();
+});
+
+document.getElementById('patientList').addEventListener('click',e=>{
+  const row=e.target.closest('.patient');
+  if(!row)return;
+  openSheet({name:row.dataset.name,phone:row.dataset.phone,service:row.dataset.svc});
+});
+
+document.getElementById('pSearch').addEventListener('input',renderPatients);
+
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+    ['today','patients','settings'].forEach(v=>{
+      document.getElementById('view-'+v).style.display=(v===b.dataset.view)?'':'none';
+    });
+    window.scrollTo({top:0});
+  };
+});
+
+document.getElementById('addSvc').onclick=()=>{
+  const inp=document.getElementById('sNewSvc');
+  const v=inp.value.trim();
+  if(!v)return;
+  const list=svcDraft||(db.settings.services||[]).slice();
+  if(!list.includes(v))list.push(v);
+  svcDraft=list;inp.value='';renderSettings();
+};
+document.getElementById('svcList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-i]');
+  if(!b)return;
+  const list=svcDraft||(db.settings.services||[]).slice();
+  list.splice(Number(b.dataset.i),1);
+  svcDraft=list;renderSettings();
+});
+document.getElementById('saveSettings').onclick=()=>{
+  db.settings.clinic=document.getElementById('sClinic').value.trim()||'عيادتي';
+  db.settings.doctor=document.getElementById('sDoctor').value.trim();
+  db.settings.from=document.getElementById('sFrom').value||'09:00';
+  db.settings.to=document.getElementById('sTo').value||'21:00';
+  if(svcDraft)db.settings.services=svcDraft.slice();
+  svcDraft=null;
+  save();renderAll();
+  const b=document.getElementById('saveSettings');
+  b.textContent='تم الحفظ ✓';
+  setTimeout(()=>{b.textContent='حفظ الإعدادات';},1500);
+};
+
+/* ---------- backup ---------- */
+function doExport(){
+  db.lastExport=Date.now();save();
+  const blob=new Blob([JSON.stringify({app:db},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='clinic-backup-'+iso(new Date())+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  renderSettings();renderBackup();
+}
+document.getElementById('exportBtn').onclick=doExport;
+document.getElementById('backupNow').onclick=doExport;
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const raw=JSON.parse(r.result);
+      const data=raw&&raw.app?raw.app:raw;
+      if(!data||!Array.isArray(data.appointments))throw new Error('bad');
+      if(!confirm('هيتم استبدال البيانات الحالية بـ '+data.appointments.length+' موعد من الملف. نكمل؟'))return;
+      db={settings:Object.assign({},DEFAULTS.settings,data.settings||{}),appointments:data.appointments,lastExport:data.lastExport||Date.now()};
+      save();renderAll();
+      alert('تم الاستيراد ✓');
+    }catch(err){alert('الملف مش صالح. اختار ملف نسخة احتياطية من نفس التطبيق.');}
+  };
+  r.readAsText(f);
+  e.target.value='';
+};
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  });
+}
+
+renderAll();
+</script>
+</body>
+</html>
