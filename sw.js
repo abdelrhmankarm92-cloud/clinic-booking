@@ -1,5 +1,5 @@
 /* مواعيد العيادة — service worker */
-const CACHE = 'clinic-v2';
+const CACHE = 'clinic-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg'];
 
 self.addEventListener('install', (e) => {
